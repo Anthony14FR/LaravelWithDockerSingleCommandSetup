@@ -13,9 +13,10 @@ services:
     container_name: app
     depends_on:
       - db
+      - redis
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     restart: unless-stopped
     container_name: db
     environment:
@@ -27,9 +28,21 @@ services:
       - dbdata:/var/lib/mysql
     networks:
       - laravel
+    command: --default-authentication-plugin=caching_sha2_password
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - laravel
+    volumes:
+      - redisdata:/data
 
   nginx:
-    image: nginx:latest
+    image: nginx:1.27-alpine
     ports:
       - "8080:80"
     volumes:
@@ -39,11 +52,12 @@ services:
       - app
     networks:
       - laravel
-    restart: always 
+    restart: always
     container_name: nginx
 
 volumes:
   dbdata:
+  redisdata:
 
 networks:
   laravel:

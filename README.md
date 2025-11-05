@@ -1,67 +1,187 @@
-# Laravel with Docker - Single Command Setup
+# Laravel 12 with Docker - Single Command Setup
+
+Modern Docker setup for Laravel 12 with optimized configurations for development and production.
+
+## Stack Versions
+
+- **Laravel**: 12.x (Latest)
+- **PHP**: 8.3-fpm
+- **Composer**: 2.8.x (Latest stable)
+- **Node.js**: 20.x LTS (for Vite)
+- **MySQL**: 8.4 LTS
+- **Redis**: 7.x Alpine
+- **Nginx**: 1.27 Alpine
 
 ## Prerequisites
 
-Before you begin, ensure you have installed all of the following on your development machine:
-- Docker and Docker Compose
+Before you begin, ensure you have installed:
+- Docker (>= 20.10)
+- Docker Compose (>= 2.0)
 - Make (for using the `Makefile` commands)
 
-
-## Getting Started
-
-To get your Dockerized Laravel environment up and running, follow these steps:
+## Quick Start
 
 1. **Clone the Repository**
 
-   Start by cloning this repository to your local machine:
-
    ```sh
    git clone git@github.com:Anthony14FR/LaravelWithDockerSingleCommandSetup.git
+   cd LaravelWithDockerSingleCommandSetup
    ```
 
 2. **Run the Setup Command**
 
-   Navigate to the root directory of the cloned repository and run the setup command:
+   This single command does everything:
 
    ```sh
    make setup
    ```
 
-   This command builds the Docker images, creates a new Laravel project, and sets up the environment.
+   This will:
+   - Build Docker images with PHP 8.3, Composer, and Node.js
+   - Start MySQL 8.4, Redis 7, and Nginx containers
+   - Install Laravel 12 with all dependencies
+   - Install NPM packages and build frontend assets with Vite
+   - Generate application key
+   - Run database migrations
 
-3. **Access Your Laravel Application**
+3. **Access Your Application**
 
-   After the setup is complete, your Laravel application will be accessible at `http://localhost:8080`.
-
+   Your Laravel application is now running at:
+   - **Web**: http://localhost:8080
+   - **Redis**: localhost:6379
 
 ## Features
 
-- **Dockerized Environment**: Includes configurations for `app` (PHP-FPM), `db` (MySQL), and `nginx` as a web server.
-- **Automatic Laravel Installation**: Automates the installation and setup of a new Laravel project.
-- **Environment Customization**: Easy customization through `.env` files and Docker Compose configurations.
-- **Simplified Commands**: Utilizes a `Makefile` for common tasks such as setup, teardown, and environment management.
+### Core Infrastructure
+- **PHP 8.3-FPM**: Latest stable PHP with all required extensions
+- **MySQL 8.4 LTS**: Latest long-term support version with optimized authentication
+- **Redis 7**: For caching, sessions, and queue management
+- **Nginx 1.27**: Optimized web server with security headers and gzip compression
 
+### Laravel Integration
+- **Automatic Laravel 12 Installation**: No manual setup required
+- **Vite Support**: Modern frontend build tool pre-configured
+- **Redis Integration**: Cache and session drivers configured
+- **Optimized Configuration**: Production-ready .env settings
+
+### Security Features
+- Security headers (X-Frame-Options, X-Content-Type-Options, X-XSS-Protection)
+- Protected sensitive files (.env, .git)
+- Proper file permissions
+- Safe authentication plugin for MySQL
 
 ## Makefile Commands
 
-The `Makefile` includes several commands to simplify the management of your Docker environment:
+### Setup & Build
+- `make setup` - Complete setup (build + install + configure)
+- `make build` - Build/rebuild Docker containers
+- `make reload` - Restart all services from scratch
 
-- `make setup`: Initializes the environment and sets up the Laravel project.
-- `make build`: Builds or rebuilds services defined in `docker-compose.yml`.
-- `make down`: Stops and removes containers, networks, and volumes.
-- `make reload`: Stops all services and starts them again.
-- `make key-generate`: Generates a new application key for Laravel.
-- `make migrate`: Runs the database migrations.
+### Laravel Commands
+- `make key-generate` - Generate Laravel application key
+- `make migrate` - Run database migrations
+- `make storage-link` - Create storage symbolic link
+- `make test` - Run Laravel tests
 
-## Customization
+### Asset Management
+- `make npm-install` - Install NPM dependencies
+- `make npm-build` - Build production assets with Vite
+- `make npm-dev` - Run Vite development server
 
-You can customize your Laravel and Docker setup by editing the `.env` files for Laravel and modifying the `docker-compose.yml` file according to your requirements.
+### Cache & Optimization
+- `make cache-clear` - Clear all caches (config, route, view)
+- `make optimize` - Cache configurations for production
+
+### Utilities
+- `make shell` - Access PHP container shell
+- `make logs` - View application logs
+- `make down` - Stop and remove all containers
+
+## Directory Structure
+
+```
+.
+├── Dockerfile              # PHP 8.3 + Composer + Node.js
+├── docker-compose.yml      # Services configuration
+├── laravel.conf           # Optimized Nginx configuration
+├── Makefile               # Command shortcuts
+├── .env.example           # Laravel 12 environment template
+└── laravel-project/       # Laravel installation (created on setup)
+```
+
+## Configuration
+
+### Environment Variables
+
+The `.env.example` file is pre-configured with optimal settings for Laravel 12:
+- Redis for cache and sessions
+- MySQL 8.4 connection
+- Vite configuration
+- Laravel 12 specific variables
+
+### Customization
+
+1. **Database**: Edit MySQL credentials in `docker-compose.yml` and `.env.example`
+2. **Ports**: Change exposed ports in `docker-compose.yml`
+3. **PHP Extensions**: Add extensions in `Dockerfile`
+4. **Nginx**: Modify `laravel.conf` for custom server configurations
+
+## Development Workflow
+
+1. **Start development server**:
+   ```sh
+   make npm-dev
+   ```
+
+2. **Make code changes** in `laravel-project/`
+
+3. **Run migrations**:
+   ```sh
+   make migrate
+   ```
+
+4. **Clear cache if needed**:
+   ```sh
+   make cache-clear
+   ```
+
+## Production Deployment
+
+1. Build optimized assets:
+   ```sh
+   make npm-build
+   ```
+
+2. Optimize Laravel:
+   ```sh
+   make optimize
+   ```
+
+3. Set `APP_ENV=production` and `APP_DEBUG=false` in `.env`
 
 ## Troubleshooting
 
-- If you encounter any issues during the setup process, ensure Docker and Docker Compose are correctly installed and up-to-date.
-- Check the Docker and application logs for any errors that might indicate what went wrong.
+### Containers won't start
+- Check Docker is running: `docker info`
+- Check ports 8080 and 6379 are available
+- View logs: `make logs`
+
+### Permission issues
+- The Dockerfile sets proper permissions for www-data
+- If issues persist, access shell: `make shell`
+
+### Database connection errors
+- Ensure MySQL container is running: `docker ps`
+- Check credentials match in `.env` and `docker-compose.yml`
+
+### Asset build failures
+- Clear node_modules: `docker-compose exec app rm -rf /var/www/html/node_modules`
+- Reinstall: `make npm-install`
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
-This project is open-sourced under the MIT License. See the LICENSE file for more information.
+This project is open-sourced under the MIT License.
